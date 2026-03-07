@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "scene": {
+    "background": "#f8fafc",
+    "camera": {
+      "type": "perspective",
+      "fov": 50,
+      "near": 0.1,
+      "far": 1000,
+      "position": [
+        8,
+        6,
+        12
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ]
+    },
+    "lights": [
+      {
+        "type": "Ambient",
+        "intensity": 0.5,
+        "color": "#ffffff"
+      },
+      {
+        "type": "Directional",
+        "intensity": 1,
+        "color": "#ffffff",
+        "position": [
+          10,
+          16,
+          8
+        ]
+      }
+    ],
+    "objects": [
+      {
+        "id": "base_plate",
+        "type": "Box",
+        "parameters": {
+          "width": 10,
+          "height": 2,
+          "depth": 6
+        },
+        "material": {
+          "type": "Standard",
+          "color": "#334155"
+        },
+        "transform": {
+          "position": [
+            5,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "parentId": "motor_assembly"
+      },
+      {
+        "id": "motor_assembly",
+        "type": "Group"
+      }
+    ]
+  }
+}

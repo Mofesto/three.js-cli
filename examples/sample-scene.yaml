@@ -1,0 +1,56 @@
+scene:
+  background: "#eef2ff"
+  camera:
+    type: perspective
+    fov: 50
+    near: 0.1
+    far: 1000
+    position: [8, 6, 12]
+    target: [0, 0, 0]
+  lights:
+    - type: ambient
+      intensity: 0.55
+    - type: directional
+      intensity: 1.15
+      position: [8, 14, 10]
+  objects:
+    - id: pedestal
+      type: Cylinder
+      parameters:
+        radiusTop: 2
+        radiusBottom: 2.4
+        height: 2
+        radialSegments: 32
+      transform:
+        position: [0, 1, 0]
+      material:
+        type: Standard
+        color: "#64748b"
+        metalness: 0.35
+        roughness: 0.55
+    - id: armature
+      type: Box
+      parameters:
+        width: 1
+        height: 6
+        depth: 1
+      transform:
+        position: [0, 5, 0]
+      material:
+        type: Standard
+        color: "#0f172a"
+        metalness: 0.15
+        roughness: 0.6
+    - id: head
+      type: Sphere
+      parameters:
+        radius: 1.6
+        widthSegments: 32
+        heightSegments: 16
+      transform:
+        position: [0, 8.4, 0]
+      material:
+        type: Standard
+        color: "#f97316"
+        metalness: 0.05
+        roughness: 0.4
