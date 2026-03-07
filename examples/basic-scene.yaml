@@ -1,0 +1,61 @@
+scene:
+  background: "#f5f7fb"
+  camera:
+    type: perspective
+    fov: 50
+    near: 0.1
+    far: 1000
+    position: [7, 5, 10]
+    target: [0, 1.5, 0]
+  lights:
+    - type: ambient
+      intensity: 0.55
+      color: "#ffffff"
+    - type: directional
+      intensity: 1.2
+      color: "#fff7ed"
+      position: [8, 12, 6]
+  objects:
+    - id: floor
+      type: Plane
+      parameters:
+        width: 16
+        height: 16
+      transform:
+        rotation: [-90, 0, 0]
+      receiveShadow: true
+      material:
+        type: Standard
+        color: "#e2e8f0"
+        roughness: 0.95
+    - id: pedestal
+      type: Cylinder
+      parameters:
+        radiusTop: 1.8
+        radiusBottom: 2.2
+        height: 1.4
+      transform:
+        position: [0, 0.7, 0]
+      castShadow: true
+      receiveShadow: true
+      material:
+        type: Standard
+        color: "#64748b"
+        metalness: 0.35
+        roughness: 0.5
+    - id: hero
+      type: Sphere
+      parameters:
+        radius: 1.3
+        widthSegments: 32
+        heightSegments: 16
+      transform:
+        position: [0, 2.4, 0]
+      castShadow: true
+      material:
+        type: Standard
+        color: "#f97316"
+        metalness: 0.1
+        roughness: 0.32
+        emissive: "#7c2d12"
+        emissiveIntensity: 0.35

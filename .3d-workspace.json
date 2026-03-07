@@ -37,26 +37,30 @@
     ],
     "objects": [
       {
-        "id": "base_plate",
-        "type": "Box",
+        "id": "floor",
+        "type": "Plane",
+        "castShadow": false,
+        "receiveShadow": false,
         "parameters": {
-          "width": 10,
-          "height": 2,
-          "depth": 6
+          "width": 12,
+          "height": 12
         },
         "material": {
           "type": "Standard",
-          "color": "#334155"
+          "color": "#e5e7eb",
+          "transparent": false,
+          "wireframe": false,
+          "flatShading": false
         },
         "transform": {
           "position": [
-            5,
+            0,
             0,
             0
           ],
           "rotation": [
+            -90,
             0,
-            90,
             0
           ],
           "scale": [
@@ -64,12 +68,76 @@
             1,
             1
           ]
-        },
-        "parentId": "motor_assembly"
+        }
       },
       {
-        "id": "motor_assembly",
-        "type": "Group"
+        "id": "tower",
+        "type": "Box",
+        "castShadow": true,
+        "receiveShadow": true,
+        "parameters": {
+          "width": 2,
+          "height": 5,
+          "depth": 2
+        },
+        "material": {
+          "type": "Standard",
+          "color": "#1f2937",
+          "transparent": false,
+          "wireframe": false,
+          "flatShading": false
+        },
+        "transform": {
+          "position": [
+            0,
+            2.5,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "id": "halo",
+        "type": "Torus",
+        "castShadow": false,
+        "receiveShadow": false,
+        "parameters": {
+          "radius": 2.6,
+          "tube": 0.25
+        },
+        "material": {
+          "type": "Standard",
+          "color": "#f59e0b",
+          "transparent": false,
+          "wireframe": true,
+          "flatShading": false
+        },
+        "transform": {
+          "position": [
+            0,
+            5.5,
+            0
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       }
     ]
   }

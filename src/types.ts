@@ -11,9 +11,18 @@ export type MaterialType = 'Standard' | 'Basic' | 'Lambert' | 'Phong';
 
 export type LightType = 'Ambient' | 'Directional' | 'Point';
 
-export type CameraType = 'perspective';
+export type CameraType = 'perspective' | 'orthographic';
+
+export type FogType = 'linear' | 'exp2';
 
 export type Vector3Tuple = [number, number, number];
+
+export interface TextureConfig {
+  map?: string;
+  normalMap?: string;
+  roughnessMap?: string;
+  metalnessMap?: string;
+}
 
 export interface MaterialConfig {
   type?: MaterialType;
@@ -23,7 +32,13 @@ export interface MaterialConfig {
   opacity?: number;
   transparent?: boolean;
   emissive?: string;
+  emissiveIntensity?: number;
   shininess?: number;
+  wireframe?: boolean;
+  flatShading?: boolean;
+  depthWrite?: boolean;
+  depthTest?: boolean;
+  texture?: TextureConfig;
 }
 
 export interface TransformConfig {
@@ -40,6 +55,11 @@ export interface SceneObject {
   parameters?: Record<string, number>;
   transform?: TransformConfig;
   material?: MaterialConfig;
+  visible?: boolean;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+  renderOrder?: number;
+  lookAt?: Vector3Tuple;
 }
 
 export interface SceneLight {
@@ -47,6 +67,10 @@ export interface SceneLight {
   intensity?: number;
   color?: string;
   position?: Vector3Tuple;
+  target?: Vector3Tuple;
+  castShadow?: boolean;
+  distance?: number;
+  decay?: number;
 }
 
 export interface SceneCamera {
@@ -56,10 +80,24 @@ export interface SceneCamera {
   far?: number;
   position?: Vector3Tuple;
   target?: Vector3Tuple;
+  left?: number;
+  right?: number;
+  top?: number;
+  bottom?: number;
+  zoom?: number;
+}
+
+export interface FogConfig {
+  type: FogType;
+  color: string;
+  near?: number;
+  far?: number;
+  density?: number;
 }
 
 export interface SceneDefinition {
   background?: string;
+  fog?: FogConfig;
   camera?: SceneCamera;
   lights?: SceneLight[];
   objects: SceneObject[];

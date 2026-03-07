@@ -12,6 +12,7 @@ import {
   getObjectOrThrow,
   initWorkspace,
   loadWorkspace,
+  resolveWorkspaceAssetBaseDir,
   saveWorkspace,
   upsertObject,
 } from './workspace.js';
@@ -82,14 +83,18 @@ function printValidationIssues(issues: { path: string; message: string }[]): voi
   }
 }
 
-async function loadSceneDocument(inputPath: string): Promise<SceneDocument> {
-  const raw = await readStructuredFile(path.resolve(process.cwd(), inputPath));
-  const validation = validateSceneDocument(raw);
+async function loadSceneDocument(inputPath: string): Promise<{ document: SceneDocument; assetBaseDir: string }> {
+  const resolvedInputPath = path.resolve(process.cwd(), inputPath);
+  const raw = await readStructuredFile(resolvedInputPath);
+  const validation = validateSceneDocument(raw, { baseDir: path.dirname(resolvedInputPath) });
   if (!validation.valid || !validation.document) {
     printValidationIssues(validation.issues);
     throw new Error(`Scene validation failed for ${inputPath}`);
   }
-  return validation.document;
+  return {
+    document: validation.document,
+    assetBaseDir: path.dirname(resolvedInputPath),
+  };
 }
 
 function buildPrimitiveObject(options: Record<string, unknown>): SceneObject {
@@ -98,6 +103,24 @@ function buildPrimitiveObject(options: Record<string, unknown>): SceneObject {
     type: ScenePrimitiveType;
     parent?: string;
     color?: string;
+    materialType?: string;
+    opacity?: number;
+    transparent?: boolean;
+    metalness?: number;
+    roughness?: number;
+    emissive?: string;
+    emissiveIntensity?: number;
+    shininess?: number;
+    wireframe?: boolean;
+    flatShading?: boolean;
+    hidden?: boolean;
+    castShadow?: boolean;
+    receiveShadow?: boolean;
+    renderOrder?: number;
+    textureMap?: string;
+    textureNormalMap?: string;
+    textureRoughnessMap?: string;
+    textureMetalnessMap?: string;
     width?: number;
     height?: number;
     depth?: number;
@@ -131,20 +154,48 @@ function buildPrimitiveObject(options: Record<string, unknown>): SceneObject {
     id: typedOptions.id,
     type: typedOptions.type,
     parentId: typedOptions.parent,
+    visible: typedOptions.hidden ? false : undefined,
+    castShadow: typedOptions.castShadow,
+    receiveShadow: typedOptions.receiveShadow,
+    renderOrder: typedOptions.renderOrder,
     parameters,
-    material: typedOptions.color
+    material:
+      typedOptions.color || typedOptions.materialType || typedOptions.opacity !== undefined || typedOptions.transparent || typedOptions.metalness !== undefined || typedOptions.roughness !== undefined || typedOptions.emissive || typedOptions.emissiveIntensity !== undefined || typedOptions.shininess !== undefined || typedOptions.wireframe || typedOptions.flatShading || typedOptions.textureMap || typedOptions.textureNormalMap
       ? {
-          type: 'Standard',
+          type: (typedOptions.materialType as SceneObject['material'] extends { type?: infer T } ? T : never) ?? 'Standard',
           color: typedOptions.color,
+          opacity: typedOptions.opacity,
+          transparent: typedOptions.transparent,
+          metalness: typedOptions.metalness,
+          roughness: typedOptions.roughness,
+          emissive: typedOptions.emissive,
+          emissiveIntensity: typedOptions.emissiveIntensity,
+          shininess: typedOptions.shininess,
+          wireframe: typedOptions.wireframe,
+          flatShading: typedOptions.flatShading,
+          texture:
+            typedOptions.textureMap || typedOptions.textureNormalMap || typedOptions.textureRoughnessMap || typedOptions.textureMetalnessMap
+              ? {
+                  map: typedOptions.textureMap,
+                  normalMap: typedOptions.textureNormalMap,
+                  roughnessMap: typedOptions.textureRoughnessMap,
+                  metalnessMap: typedOptions.textureMetalnessMap,
+                }
+              : undefined,
         }
       : undefined,
   };
 }
 
-async function exportDocumentScene(sceneDocument: SceneDocument | WorkspaceDocument, outPath: string, format?: string): Promise<void> {
+async function exportDocumentScene(
+  sceneDocument: SceneDocument | WorkspaceDocument,
+  outPath: string,
+  format?: string,
+  assetBaseDir?: string,
+): Promise<void> {
   const resolvedOutPath = path.resolve(process.cwd(), outPath);
   const exportFormat = inferFormat(resolvedOutPath, format);
-  const { scene } = buildSceneGraph(sceneDocument.scene);
+  const { scene } = await buildSceneGraph(sceneDocument.scene, { assetBaseDir });
   await exportScene(scene, exportFormat, resolvedOutPath);
 }
 
@@ -160,8 +211,9 @@ program
   .description('Validate a scene JSON/YAML document against schema and semantic rules')
   .requiredOption('--input <path>', 'Path to a JSON or YAML scene document')
   .action(async (options: { input: string }) => {
-    const raw = await readStructuredFile(path.resolve(process.cwd(), options.input));
-    const validation = validateSceneDocument(raw);
+    const resolvedInputPath = path.resolve(process.cwd(), options.input);
+    const raw = await readStructuredFile(resolvedInputPath);
+    const validation = validateSceneDocument(raw, { baseDir: path.dirname(resolvedInputPath) });
     if (!validation.valid) {
       printValidationIssues(validation.issues);
       process.exitCode = 1;
@@ -187,8 +239,8 @@ program
   .requiredOption('--out <path>', 'Output path for the generated file')
   .option('--format <format>', 'Export format: gltf|stl')
   .action(async (options: { input: string; out: string; format?: string }) => {
-    const document = await loadSceneDocument(options.input);
-    await exportDocumentScene(document, options.out, options.format);
+    const { document, assetBaseDir } = await loadSceneDocument(options.input);
+    await exportDocumentScene(document, options.out, options.format, assetBaseDir);
     console.log(`Rendered ${options.out}`);
   });
 
@@ -211,6 +263,24 @@ addCommand
   .requiredOption('--type <type>', 'Primitive type', coercePrimitiveType)
   .option('--parent <id>', 'Parent group id')
   .option('--color <hex>', 'Material color')
+  .option('--material-type <type>', 'Material type: Standard|Basic|Lambert|Phong')
+  .option('--opacity <number>', 'Material opacity', numberOption)
+  .option('--transparent', 'Enable material transparency', false)
+  .option('--metalness <number>', 'Standard material metalness', numberOption)
+  .option('--roughness <number>', 'Standard material roughness', numberOption)
+  .option('--emissive <hex>', 'Material emissive color')
+  .option('--emissive-intensity <number>', 'Material emissive intensity', numberOption)
+  .option('--shininess <number>', 'Phong material shininess', numberOption)
+  .option('--wireframe', 'Render material as wireframe', false)
+  .option('--flat-shading', 'Enable flat shading', false)
+  .option('--hidden', 'Mark object as invisible', false)
+  .option('--cast-shadow', 'Enable object shadow casting', false)
+  .option('--receive-shadow', 'Enable object shadow receiving', false)
+  .option('--render-order <number>', 'Override render order', numberOption)
+  .option('--texture-map <path>', 'Path to a base color texture')
+  .option('--texture-normal-map <path>', 'Path to a normal map texture')
+  .option('--texture-roughness-map <path>', 'Path to a roughness map texture')
+  .option('--texture-metalness-map <path>', 'Path to a metalness map texture')
   .option('--width <number>', 'Width', numberOption)
   .option('--height <number>', 'Height', numberOption)
   .option('--depth <number>', 'Depth', numberOption)
@@ -231,6 +301,16 @@ addCommand
     const { workspace } = await loadWorkspace(options.workspace);
     const object = buildPrimitiveObject({
       ...options,
+      materialType: options.materialType,
+      emissiveIntensity: options.emissiveIntensity,
+      flatShading: options.flatShading,
+      castShadow: options.castShadow,
+      receiveShadow: options.receiveShadow,
+      renderOrder: options.renderOrder,
+      textureMap: options.textureMap,
+      textureNormalMap: options.textureNormalMap,
+      textureRoughnessMap: options.textureRoughnessMap,
+      textureMetalnessMap: options.textureMetalnessMap,
       radiusTop: options.radiusTop,
       radiusBottom: options.radiusBottom,
       radialSegments: options.radialSegments,
@@ -302,7 +382,7 @@ program
   .option('--workspace <path>', 'Workspace file path', '.3d-workspace.json')
   .action(async (options: { out: string; format?: string; workspace?: string }) => {
     const { workspace } = await loadWorkspace(options.workspace);
-    await exportDocumentScene(workspace, options.out, options.format);
+    await exportDocumentScene(workspace, options.out, options.format, resolveWorkspaceAssetBaseDir(options.workspace));
     console.log(`Exported workspace to ${options.out}`);
   });
 

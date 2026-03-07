@@ -30,6 +30,10 @@ export function resolveWorkspacePath(workspaceFile?: string): string {
   return path.resolve(process.cwd(), workspaceFile ?? DEFAULT_WORKSPACE_FILE);
 }
 
+export function resolveWorkspaceAssetBaseDir(workspaceFile?: string): string {
+  return path.dirname(resolveWorkspacePath(workspaceFile));
+}
+
 export async function initWorkspace(workspaceFile?: string, force = false): Promise<string> {
   const targetPath = resolveWorkspacePath(workspaceFile);
 
@@ -53,7 +57,7 @@ export async function initWorkspace(workspaceFile?: string, force = false): Prom
 export async function loadWorkspace(workspaceFile?: string): Promise<{ path: string; workspace: WorkspaceDocument }> {
   const targetPath = resolveWorkspacePath(workspaceFile);
   const raw = await readStructuredFile(targetPath);
-  const validation = validateWorkspaceDocument(raw);
+  const validation = validateWorkspaceDocument(raw, { baseDir: path.dirname(targetPath) });
 
   if (!validation.valid || !validation.document) {
     const details = validation.issues.map((issue) => `${issue.path}: ${issue.message}`).join('\n');

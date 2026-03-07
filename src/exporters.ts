@@ -1,8 +1,9 @@
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 
-import type { Object3D, Scene } from 'three';
+import { Object3D, Vector3, type Scene } from 'three';
 
+import { ensureCanvasRuntime } from './texture-support.js';
 import { writeTextFile } from './io.js';
 
 export type ExportFormat = 'gltf' | 'stl';
@@ -10,6 +11,10 @@ export type ExportFormat = 'gltf' | 'stl';
 type FileReaderLikeEvent = { target: NodeFileReader };
 
 class NodeFileReader {
+  public static readonly EMPTY = 0;
+  public static readonly LOADING = 1;
+  public static readonly DONE = 2;
+
   public result: string | ArrayBuffer | null = null;
   public onload: ((event: FileReaderLikeEvent) => void) | null = null;
   public onloadend: ((event: FileReaderLikeEvent) => void) | null = null;
@@ -39,21 +44,31 @@ class NodeFileReader {
 
 function ensureNodeFileReader(): void {
   const runtimeGlobals = globalThis as typeof globalThis & {
-    FileReader?: typeof NodeFileReader;
+    FileReader?: typeof FileReader;
   };
 
   if (typeof runtimeGlobals.FileReader === 'undefined') {
-    runtimeGlobals.FileReader = NodeFileReader;
+    runtimeGlobals.FileReader = NodeFileReader as unknown as typeof FileReader;
   }
 }
 
 function sanitizeSceneForGltf(scene: Scene): Scene {
   const clonedScene = scene.clone(true);
   const removableNodes: Array<{ parent: Object3D; node: Object3D }> = [];
+  const targetWorldPosition = new Vector3();
 
   clonedScene.traverse((node) => {
     if (node.type === 'AmbientLight' && node.parent) {
       removableNodes.push({ parent: node.parent, node });
+    }
+
+    if (node.type === 'DirectionalLight' && 'target' in node) {
+      const directionalLight = node as Object3D & { target: Object3D; lookAt: (target: Vector3) => void };
+
+      directionalLight.target.getWorldPosition(targetWorldPosition);
+      directionalLight.add(directionalLight.target);
+      directionalLight.target.position.set(0, 0, -1);
+      directionalLight.lookAt(targetWorldPosition.clone());
     }
   });
 
@@ -66,6 +81,7 @@ function sanitizeSceneForGltf(scene: Scene): Scene {
 
 async function exportGltf(scene: Scene, outPath: string): Promise<void> {
   ensureNodeFileReader();
+  ensureCanvasRuntime();
   const exporter = new GLTFExporter();
   const exportableScene = sanitizeSceneForGltf(scene);
 
