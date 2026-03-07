@@ -4,11 +4,12 @@
   "description": "Declarative Three.js CLI for AI-driven 3D scene generation",
   "type": "module",
   "bin": {
-    "3d-cli": "./dist/index.js"
+    "3dcli": "./dist/index.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/index.ts",
+    "preview": "tsx src/index.ts preview",
     "smoke": "npm run build && node scripts/smoke-test.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },

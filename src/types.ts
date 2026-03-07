@@ -116,3 +116,63 @@ export interface ValidationIssue {
   path: string;
   message: string;
 }
+
+export type ChangedEntityKind = 'scene' | 'camera' | 'light' | 'object';
+
+export type ChangedEntityAction = 'added' | 'updated' | 'removed';
+
+export interface ChangedEntity {
+  kind: ChangedEntityKind;
+  id: string;
+  action: ChangedEntityAction;
+  fields?: string[];
+}
+
+export interface CommandResult<T = unknown> {
+  success: boolean;
+  message: string;
+  data?: T;
+  changed?: ChangedEntity[];
+  warnings?: string[];
+  validationIssues?: ValidationIssue[];
+}
+
+export interface SceneSummary {
+  background?: string;
+  fog?: FogConfig;
+  objectCount: number;
+  visibleObjectCount: number;
+  hiddenObjectCount: number;
+  lightCount: number;
+  cameraType: CameraType;
+  objectIds: string[];
+}
+
+export interface DiffFieldChange {
+  path: string;
+  before?: unknown;
+  after?: unknown;
+}
+
+export interface WorkspaceDiffEntry {
+  kind: ChangedEntityKind;
+  id: string;
+  changes: DiffFieldChange[];
+}
+
+export interface WorkspaceHistoryEntry {
+  id: string;
+  label: string;
+  timestamp: string;
+  changed: ChangedEntity[];
+  diff: WorkspaceDiffEntry[];
+}
+
+export interface WorkspaceCheckpoint {
+  name: string;
+  timestamp: string;
+  description?: string;
+  summary: SceneSummary;
+}
+
+export type LightingPreset = 'studio' | 'warm' | 'dramatic';

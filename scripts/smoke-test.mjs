@@ -40,6 +40,16 @@ const commands = [
   ['node', ['dist/index.js', 'transform', '--id', 'tower', '--translate-y', '2.5']],
   ['node', ['dist/index.js', 'add', 'primitive', '--id', 'halo', '--type', 'torus', '--radius', '2.6', '--tube', '0.25', '--color', '#f59e0b', '--material-type', 'Standard', '--wireframe']],
   ['node', ['dist/index.js', 'transform', '--id', 'halo', '--translate-y', '5.5', '--rotate-x', '90']],
+  ['node', ['dist/index.js', 'checkpoint', 'save', '--name', 'baseline', '--description', 'workspace-baseline']],
+  ['node', ['dist/index.js', 'set', 'visibility', '--id', 'halo', '--visible', 'false']],
+  ['node', ['dist/index.js', 'query', 'recent-change']],
+  ['node', ['dist/index.js', 'undo']],
+  ['node', ['dist/index.js', 'redo']],
+  ['node', ['dist/index.js', 'recipe', 'focus-camera', '--id', 'tower', '--distance', '9', '--height', '5']],
+  ['node', ['dist/index.js', 'recipe', 'apply-lighting-preset', '--preset', 'studio']],
+  ['node', ['dist/index.js', 'query', 'history', '--limit', '4']],
+  ['node', ['dist/index.js', 'checkpoint', 'restore', '--name', 'baseline']],
+  ['node', ['dist/index.js', 'query', 'checkpoints']],
   ['node', ['dist/index.js', 'export', '--out', 'output/workspace-scene.gltf']],
 ];
 
